@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>system monitor</title>
+<style>
+:root {
+  --bg: #0a0e14; --bg2: #111820; --border: #1e3050;
+  --text: #c0caf5; --text2: #8a9bb5; --accent: #7aa2f7;
+  --font: 'SF Mono', 'Fira Code', monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; }
+.topbar { position: fixed; top: 0; left: 0; right: 0; height: 48px; background: var(--bg2); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 20px; }
+.topbar h1 { font-size: 16px; font-weight: 700; color: var(--accent); }
+.main { margin-top: 48px; padding: 24px; max-width: 1200px; margin: 48px auto 0; }
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+.stat { display: inline-block; padding: 16px 32px; text-align: center; }
+.stat .num { font-size: 28px; font-weight: 700; color: var(--accent); }
+.stat .label { font-size: 10px; text-transform: uppercase; color: var(--text2); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 10px; color: var(--text2); padding: 8px 10px; border-bottom: 1px solid var(--border); text-transform: uppercase; }
+td { padding: 8px 10px; border-bottom: 1px solid rgba(30,48,80,0.4); font-size: 12px; }
+.loading { text-align: center; padding: 40px; color: var(--text2); }
+</style>
+</head>
+<body>
+<div class="topbar"><h1>system monitor</h1></div>
+<div class="main">
+  <div class="card"><div id="stats" style="display:flex;gap:24px;"></div></div>
+  <div class="card">
+    <h3 style="margin-bottom:12px;font-size:11px;color:var(--text2);text-transform:uppercase;">Recent Activity</h3>
+    <div id="activity"><div class="loading">loading...</div></div>
+  </div>
+</div>
+<script>
+async function load() {
+  const s = await (await fetch('/api/stats')).json();
+  document.getElementById('stats').innerHTML = Object.entries(s).map(([k,v]) => '<div class="stat"><div class="num">'+v+'</div><div class="label">'+k+'</div></div>').join('');
+  const r = await (await fetch('/api/recent')).json();
+  if (r.length) document.getElementById('activity').innerHTML = '<table><tr><th>Title</th><th>Type</th><th>Messages</th></tr>' + r.map(x => '<tr><td>'+(x.title||'Untitled')+'</td><td>'+x.source+'</td><td>'+x.message_count+'</td></tr>').join('') + '</table>';
+}
+load(); setInterval(load, 30000);
+</script>
+</body>
+</html>
