@@ -20,7 +20,31 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
-def get_stats():
+
+def list_tools():
+    tools_dir = Path.home() / ".local" / "share" / "tools"
+    results = []
+    if tools_dir.exists():
+        for path in tools_dir.rglob("*.md"):
+            rel = path.relative_to(tools_dir)
+            results.append({"name": rel.stem, "category": rel.parts[0] if len(rel.parts) > 1 else "misc"})
+    return results[:50]
+
+def get_config():
+    for cfg_path in [Path.home() / ".config" / "monitor" / "config.yaml", Path.home() / ".hermes" / "config.yaml"]:
+        if cfg_path.exists():
+            lines = cfg_path.read_text().splitlines()
+            out = {}
+            for line in lines:
+                if line.strip() and not line.strip().startswith("#") and ":" in line:
+                    k = line.split(":", 1)[0].strip()
+                    v = line.split(":", 1)[1].strip()
+                    if any(s in k.lower() for s in ["key", "token", "secret"]):
+                        v = "***"
+                    out[k] = v
+            return out
+    return {}
+\ndef get_stats():
     conn = get_db()
     sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
     messages = conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
@@ -51,7 +75,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/stats":
             self._json(get_stats())
         elif path == "/api/recent":
-            self._json(get_recent())
+            self._json(get_recent())\n        elif path == "/api/tools":\n            self._json(list_tools())\n        elif path == "/api/config":\n            self._json(get_config())
         elif path == "/":
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
