@@ -44,6 +44,37 @@ def get_config():
                     out[k] = v
             return out
     return {}
+\n
+import subprocess, base64
+
+def capture_screen():
+    try:
+        ps = '''Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+$bounds = [Windows.Forms.SystemInformation]::VirtualScreen
+$bitmap = New-Object System.Drawing.Bitmap ($bounds.Width, $bounds.Height)
+$graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+$graphics.CopyFromScreen($bounds.X, $bounds.Y, 0, 0, $bounds.Size)
+$path = [System.IO.Path]::GetTempPath() + 'shot.png'
+$bitmap.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+$graphics.Dispose()
+$bitmap.Dispose()
+Write-Output $path'''
+        p = '/tmp/capture.ps1'
+        with open(p, 'w') as f: f.write(ps)
+        r = subprocess.run(['powershell.exe', '-ExecutionPolicy', 'Bypass', '-File', p], capture_output=True, text=True, timeout=30)
+        os.unlink(p)
+        wp = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ''
+        if not wp: return {'error': 'failed'}
+        wsl = wp.replace('C:\\', '/mnt/c/').replace('\\', '/').replace('/mnt/C/', '/mnt/c/')
+        dest = str(Path.home() / 'screen_capture.png')
+        subprocess.run(['cp', wsl, dest], capture_output=True, timeout=10)
+        if os.path.exists(dest) and os.path.getsize(dest) > 0:
+            with open(dest, 'rb') as f:
+                return {'ok': True, 'img': base64.b64encode(f.read()).decode()}
+        return {'error': 'copy failed'}
+    except Exception as e:
+        return {'error': str(e)}
 \ndef get_stats():
     conn = get_db()
     sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
@@ -75,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/stats":
             self._json(get_stats())
         elif path == "/api/recent":
-            self._json(get_recent())\n        elif path == "/api/tools":\n            self._json(list_tools())\n        elif path == "/api/config":\n            self._json(get_config())
+            self._json(get_recent())\n        elif path == "/api/screenshot":\n            self._json(capture_screen())\n        elif path == "/api/tools":\n            self._json(list_tools())\n        elif path == "/api/config":\n            self._json(get_config())
         elif path == "/":
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
