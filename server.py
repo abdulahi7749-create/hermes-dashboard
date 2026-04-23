@@ -66,7 +66,7 @@ Write-Output $path'''
         os.unlink(p)
         wp = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ''
         if not wp: return {'error': 'failed'}
-        wsl = wp.replace('C:\\', '/mnt/c/').replace('\\', '/').replace('/mnt/C/', '/mnt/c/')
+        wsl = wp.replace('C:\\', '/mnt/c/').replace('\\', '/')
         dest = str(Path.home() / 'screen_capture.png')
         subprocess.run(['cp', wsl, dest], capture_output=True, timeout=10)
         if os.path.exists(dest) and os.path.getsize(dest) > 0:
