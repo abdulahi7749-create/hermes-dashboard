@@ -26,8 +26,32 @@ td { padding: 8px 10px; border-bottom: 1px solid rgba(30,48,80,0.4); font-size: 
 </style>
 </head>
 <body>
-<div class="topbar"><h1>system monitor</h1></div>
-<div class="main">
+<div class="topbar"><h1>system monitor</h1>
+<style>
+.nav { display:flex; gap:4px; margin-left:32px; }
+.nav a { color:var(--text2); text-decoration:none; padding:6px 14px; border-radius:6px; font-size:12px; cursor:pointer; }
+.nav a:hover { background:rgba(122,162,247,0.08); color:var(--text); }
+.nav a.active { background:rgba(122,162,247,0.08); color:var(--accent); }
+.page { display:none; }
+.page.active { display:block; }
+.tools-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; }
+.tool-card { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:14px; }
+.tool-card .cat { font-size:10px; color:#bb9af7; text-transform:uppercase; }
+.tool-card .name { font-size:14px; font-weight:600; margin:4px 0; }
+.cfg-grid { display:grid; grid-template-columns:auto 1fr; gap:2px 16px; font-size:12px; }
+.cfg-key { color:#7dcfff; }
+.shot-btn { padding:8px 20px; background:var(--accent); color:var(--bg); border:none; border-radius:6px; font-family:var(--font); font-size:13px; cursor:pointer; }
+#shot-area { text-align:center; padding:20px; }
+#shot-area img { max-width:100%; max-height:500px; border-radius:8px; border:1px solid var(--border); }
+</style>
+<div class="nav">
+  <a onclick="showPage('overview')" class="active" id="p-overview">Overview</a>
+  <a onclick="showPage('tools')" id="p-tools">Tools</a>
+  <a onclick="showPage('config')" id="p-config">Config</a>
+  <a onclick="showPage('screenshot')" id="p-screenshot">Screenshot</a>
+</div>
+</div>
+<div class="main"><div class="page active" id="page-overview">
   <div class="card"><div id="stats" style="display:flex;gap:24px;"></div></div>
   <div class="card">
     <h3 style="margin-bottom:12px;font-size:11px;color:var(--text2);text-transform:uppercase;">Recent Activity</h3>
@@ -42,13 +66,29 @@ async function load() {
   if (r.length) document.getElementById('activity').innerHTML = '<table><tr><th>Title</th><th>Type</th><th>Messages</th></tr>' + r.map(x => '<tr><td>'+(x.title||'Untitled')+'</td><td>'+x.source+'</td><td>'+x.message_count+'</td></tr>').join('') + '</table>';
 }
 load(); setInterval(load, 30000);
+
+function showPage(n) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  document.getElementById('p-'+n).classList.add('active');
+}
+async function takeShot() {
+  const btn = document.querySelector('.shot-btn');
+  const area = document.getElementById('shot-area');
+  btn.disabled = true; btn.textContent = 'capturing...';
+  const r = await (await fetch('/api/screenshot')).json();
+  btn.disabled = false; btn.textContent = 'Capture';
+  if (r.img) area.innerHTML = '<img src="data:image/png;base64,' + r.img + '">';
+  else area.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text2);">failed: ' + (r.error||'?') + '</div>';
+}
 async function loadTools() {
   const t = await (await fetch('/api/tools')).json();
-  if (t && t.length) document.getElementById('tools').innerHTML = '<table><tr><th>Tool</th><th>Category</th></tr>' + t.map(x => '<tr><td>'+x.name+'</td><td>'+x.category+'</td></tr>').join('') + '</table>';
+  if (t && t.length) document.getElementById('tools-grid').innerHTML = '<table><tr><th>Tool</th><th>Category</th></tr>' + t.map(x => '<div class=\"tool-card\"><div class=\"cat\">'+x.category+'</div><div class=\"name\">'+x.name+'</div></div>').join('');
 }
 async function loadConfig() {
   const c = await (await fetch('/api/config')).json();
-  document.getElementById('cfg').textContent = JSON.stringify(c, null, 2);
+  document.getElementById('cfg-grid').textContent = JSON.stringify(c, null, 2);
 }
 load(); loadTools(); loadConfig();</script>
 </body>
