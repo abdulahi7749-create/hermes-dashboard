@@ -75,6 +75,15 @@ Write-Output $path'''
         return {'error': 'copy failed'}
     except Exception as e:
         return {'error': str(e)}
+\n
+def get_mem():
+    mem = {"notes": [], "profile": []}
+    for label, path in [("notes", Path.home() / ".local" / "share" / "notes" / "notes.md"),
+                        ("notes", Path.home() / ".hermes" / "memories" / "MEMORY.md"),
+                        ("profile", Path.home() / ".hermes" / "memories" / "USER.md")]:
+        if path.exists():
+            mem[label] = [l.strip() for l in path.read_text().split("\n- ") if l.strip()]
+    return mem
 \ndef get_stats():
     conn = get_db()
     sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
@@ -106,7 +115,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/stats":
             self._json(get_stats())
         elif path == "/api/recent":
-            self._json(get_recent())\n        elif path == "/api/screenshot":\n            self._json(capture_screen())\n        elif path == "/api/tools":\n            self._json(list_tools())\n        elif path == "/api/config":\n            self._json(get_config())
+            self._json(get_recent())\n        elif path == "/api/memory":\n            self._json(get_mem())\n        elif path == "/api/screenshot":\n            self._json(capture_screen())\n        elif path == "/api/tools":\n            self._json(list_tools())\n        elif path == "/api/config":\n            self._json(get_config())
         elif path == "/":
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")

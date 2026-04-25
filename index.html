@@ -55,7 +55,7 @@ td { padding: 8px 10px; border-bottom: 1px solid rgba(30,48,80,0.4); font-size: 
   <div class="card"><div id="stats" style="display:flex;gap:24px;"></div></div>
   <div class="card">
     <h3 style="margin-bottom:12px;font-size:11px;color:var(--text2);text-transform:uppercase;">Recent Activity</h3>
-    <div id="tools"><div class="loading">loading...</div></div>\n  </div>\n  <div class="card">\n    <h3 style="margin-bottom:12px;font-size:11px;color:var(--text2);text-transform:uppercase;">Config</h3>\n    <pre id="cfg" style="font-size:11px;color:#7dcfff;">loading...</pre>\n  </div>\n  <div class="card">\n    <h3 style="margin-bottom:12px;font-size:11px;color:var(--text2);text-transform:uppercase;">Recent Activity</h3>\n    <div id="activity"><div class="loading">loading...</div></div>
+    <div id="tools"><div class="loading">loading...</div></div>\n  </div>\n  <div class="card">\n    <h3 style="margin-bottom:12px;font-size:11px;color:var(--text2);text-transform:uppercase;">Config</h3>\n    <pre id="cfg" style="font-size:11px;color:#7dcfff;">loading...</pre>\n  </div>\n  <div class="card">\n    <h3 style="margin-bottom:12px;font-size:11px;color:var(--text2);text-transform:uppercase;">Recent Activity</h3>\n    <div id="activity"><div class="loading">loading...</div></div><div id="mem" style="margin-top:12px;"></div><div id="user-mem" style="margin-top:12px;"></div>
   </div>
 </div>
 <script>
@@ -90,6 +90,6 @@ async function loadConfig() {
   const c = await (await fetch('/api/config')).json();
   document.getElementById('cfg-grid').textContent = JSON.stringify(c, null, 2);
 }
-load(); loadTools(); loadConfig();</script>
+load(); loadTools(); loadMem(); loadConfig();</script>
 </body>
 </html>
