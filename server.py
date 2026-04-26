@@ -10,7 +10,7 @@ PORT = int(os.environ.get("MONITOR_PORT", 5000))
 
 if not STATE_DB.exists():
     # fallback check common locations
-    for p in [HOME / ".hermes" / "state.db", HOME / ".config" / "monitor" / "state.db"]:
+    for p in [HOME / ".local" / "state" / "state.db", HOME / ".config" / "monitor" / "state.db"]:
         if p.exists():
             STATE_DB = p
             break
@@ -79,8 +79,8 @@ Write-Output $path'''
 def get_mem():
     mem = {"notes": [], "profile": []}
     for label, path in [("notes", Path.home() / ".local" / "share" / "notes" / "notes.md"),
-                        ("notes", Path.home() / ".hermes" / "memories" / "MEMORY.md"),
-                        ("profile", Path.home() / ".hermes" / "memories" / "USER.md")]:
+                        ("notes", Path.home() / ".local" / "share" / "notes" / "notes.md"),
+                        ("profile", Path.home() / ".local" / "share" / "notes" / "profile.md")]:
         if path.exists():
             mem[label] = [l.strip() for l in path.read_text().split("\n- ") if l.strip()]
     return mem
