@@ -31,7 +31,7 @@ def list_tools():
     return results[:50]
 
 def get_config():
-    for cfg_path in [Path.home() / ".config" / "monitor" / "config.yaml", Path.home() / ".hermes" / "config.yaml"]:
+    for cfg_path in [Path.home() / ".config" / "monitor" / "config.yaml", Path.home() / ".config" / "monitor" / "monitor.yaml"]:
         if cfg_path.exists():
             lines = cfg_path.read_text().splitlines()
             out = {}
